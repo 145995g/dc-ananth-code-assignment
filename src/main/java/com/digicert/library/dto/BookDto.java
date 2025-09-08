@@ -1,7 +1,6 @@
 package com.digicert.library.dto;
 
 import jakarta.validation.constraints.*;
-import java.time.LocalDateTime;
 
 /**
  * Data Transfer Object for Book operations
@@ -15,10 +14,12 @@ public class BookDto {
     
     @NotBlank(message = "Title is required")
     @Size(max = 255, message = "Title must not exceed 255 characters")
+    @Pattern(regexp = "^[a-zA-Z0-9\\s\\-.,!?()]+$", message = "Title contains invalid characters")
     private String title;
     
     @NotBlank(message = "Author is required")
     @Size(max = 255, message = "Author name must not exceed 255 characters")
+    @Pattern(regexp = "^[a-zA-Z\\s\\-.,]+$", message = "Author name contains invalid characters")
     private String author;
     
     @NotBlank(message = "ISBN is required")
@@ -27,23 +28,21 @@ public class BookDto {
     private String isbn;
     
     @Size(max = 1000, message = "Description must not exceed 1000 characters")
+    @Pattern(regexp = "^[a-zA-Z0-9\\s\\-.,!?()\\n\\r]*$", message = "Description contains invalid characters")
     private String description;
     
-    @Min(value = 0, message = "Publication year must be positive")
+    @Min(value = -3000, message = "Publication year must be after 3000 BC")
     @Max(value = 2024, message = "Publication year cannot be in the future")
     private Integer publicationYear;
     
     @Size(max = 100, message = "Genre must not exceed 100 characters")
+    @Pattern(regexp = "^[a-zA-Z\\s\\-]*$", message = "Genre contains invalid characters")
     private String genre;
     
     @Min(value = 0, message = "Page count must be positive")
     private Integer pageCount;
     
     private Boolean isAvailable;
-    
-    private LocalDateTime createdAt;
-    
-    private LocalDateTime updatedAt;
     
     // Default constructor
     public BookDto() {}
@@ -126,22 +125,6 @@ public class BookDto {
     
     public void setIsAvailable(Boolean isAvailable) {
         this.isAvailable = isAvailable;
-    }
-    
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-    
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-    
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-    
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
     }
 }
 

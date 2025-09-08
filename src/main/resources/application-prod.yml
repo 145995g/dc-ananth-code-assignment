@@ -1,0 +1,74 @@
+# Production configuration for Ananth Library API
+# This file contains production-specific security settings
+
+server:
+  port: 8080
+  servlet:
+    context-path: /
+    # Limit request size to prevent DoS attacks
+    max-request-size: 1MB
+    multipart:
+      max-file-size: 1MB
+      max-request-size: 1MB
+
+spring:
+  application:
+    name: ananth-library-api
+  
+  # Database configuration - use environment variables in production
+  datasource:
+    url: ${DB_URL:jdbc:h2:mem:librarydb}
+    driver-class-name: ${DB_DRIVER:org.h2.Driver}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:password}
+  
+  # JPA/Hibernate configuration
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: validate  # Use validate in production
+    show-sql: false  # Disable SQL logging in production
+    properties:
+      hibernate:
+        format_sql: false
+        use_sql_comments: false
+    defer-datasource-initialization: true
+  
+  # H2 Console disabled in production
+  h2:
+    console:
+      enabled: false
+  
+  # Data initialization disabled in production
+  sql:
+    init:
+      mode: never
+
+# Logging configuration - reduce verbosity in production
+logging:
+  level:
+    com.ananth.library: INFO
+    org.springframework.web: WARN
+    org.hibernate.SQL: WARN
+    org.hibernate.type.descriptor.sql.BasicBinder: WARN
+    root: WARN
+
+# Actuator configuration - minimal exposure in production
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+# API Documentation - disable in production
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+  show-actuator: false
+
+

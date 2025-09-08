@@ -1,16 +1,18 @@
-# DigiCert Library API
+# Ananth Library API
 
 A RESTful API for managing a digital library with comprehensive CRUD operations for books. Built with Spring Boot, this application demonstrates modern Java development practices, clean architecture, and robust error handling.
 
 ## 🚀 Features
 
 - **Complete CRUD Operations**: Create, Read, Update, and Delete books
-- **Advanced Search**: Search books by title, author, genre, and availability
 - **Data Validation**: Comprehensive input validation with meaningful error messages
 - **API Documentation**: Interactive Swagger UI documentation
 - **Database Integration**: H2 in-memory database with sample data
 - **Error Handling**: Global exception handling with consistent error responses
-- **Statistics**: Library statistics and analytics
+- **API Versioning**: Versioned API endpoints (/api/v1)
+- **Security Headers**: Basic security headers for enhanced protection
+- **Rate Limiting**: Basic rate limiting to prevent abuse
+- **Comprehensive Logging**: Detailed logging for debugging and monitoring
 - **Clean Architecture**: Separation of concerns with layered architecture
 
 ## 🏗️ Architecture
@@ -66,28 +68,20 @@ The application will start on `http://localhost:8080`
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/books` | Get all books |
-| GET | `/api/books/{id}` | Get book by ID |
-| GET | `/api/books/isbn/{isbn}` | Get book by ISBN |
-| POST | `/api/books` | Create a new book |
-| PUT | `/api/books/{id}` | Update an existing book |
-| DELETE | `/api/books/{id}` | Delete a book |
+| GET | `/library-api/v1/books` | Get all books in the library |
+| GET | `/library-api/v1/books/{id}` | Get a specific book by ID |
+| POST | `/library-api/v1/books` | Create a new book |
+| PUT | `/library-api/v1/books/{id}` | Replace an existing book (full update) |
+| PATCH | `/library-api/v1/books/{id}` | Partially update fields of a book |
+| DELETE | `/library-api/v1/books/{id}` | Delete a book |
 
-### Search and Filter
+### Additional Endpoints
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/books/search` | Search books with filters |
-| GET | `/api/books/available` | Get available books |
-| GET | `/api/books/author/{author}` | Get books by author |
-| GET | `/api/books/genre/{genre}` | Get books by genre |
-| GET | `/api/books/stats` | Get library statistics |
-
-### Query Parameters for Search
-- `title`: Search by title (partial match, case-insensitive)
-- `author`: Search by author (partial match, case-insensitive)
-- `genre`: Search by genre (exact match, case-insensitive)
-- `isAvailable`: Filter by availability (true/false)
+| GET | `/actuator/health` | Application health check |
+| GET | `/actuator/info` | Application information |
+| GET | `/swagger-ui.html` | Interactive API documentation |
 
 ## 📖 API Documentation
 
@@ -96,12 +90,13 @@ Once the application is running, you can access:
 - **Swagger UI**: `http://localhost:8080/swagger-ui.html`
 - **API Docs**: `http://localhost:8080/api-docs`
 - **H2 Console**: `http://localhost:8080/h2-console` (JDBC URL: `jdbc:h2:mem:librarydb`)
+- **Health Check**: `http://localhost:8080/actuator/health`
 
 ## 📝 Sample API Requests
 
 ### Create a New Book
 ```bash
-curl -X POST http://localhost:8080/api/books \
+curl -X POST http://localhost:8080/library-api/v1/books \
   -H "Content-Type: application/json" \
   -d '{
     "title": "The Art of Programming",
@@ -116,17 +111,43 @@ curl -X POST http://localhost:8080/api/books \
 
 ### Get All Books
 ```bash
-curl http://localhost:8080/api/books
+curl http://localhost:8080/library-api/v1/books
 ```
 
-### Search Books
+### Get a Specific Book
 ```bash
-curl "http://localhost:8080/api/books/search?title=fiction&isAvailable=true"
+curl http://localhost:8080/library-api/v1/books/1
 ```
 
-### Get Library Statistics
+### Update a Book
 ```bash
-curl http://localhost:8080/api/books/stats
+curl -X PUT http://localhost:8080/library-api/v1/books/1 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Updated Book Title",
+    "author": "Updated Author",
+    "isbn": "978-0-321-75104-1",
+    "description": "Updated description",
+    "publicationYear": 2020,
+    "genre": "Updated Genre",
+    "pageCount": 500,
+    "isAvailable": true
+  }'
+```
+
+### Partially Update a Book
+```bash
+curl -X PATCH http://localhost:8080/library-api/v1/books/1 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "description": "Temporarily unavailable",
+    "isAvailable": false
+  }'
+```
+
+### Delete a Book
+```bash
+curl -X DELETE http://localhost:8080/library-api/v1/books/1
 ```
 
 ## 🗄️ Database Schema
@@ -143,9 +164,7 @@ CREATE TABLE books (
     publication_year INTEGER,
     genre VARCHAR(100),
     page_count INTEGER,
-    is_available BOOLEAN NOT NULL DEFAULT TRUE,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    is_available BOOLEAN NOT NULL DEFAULT TRUE
 );
 ```
 
@@ -164,8 +183,10 @@ The application configuration is in `src/main/resources/application.yml`:
 
 - **Port**: 8080
 - **Database**: H2 in-memory
-- **Logging**: DEBUG level for development
+- **Logging**: DEBUG level for development with file logging
 - **API Documentation**: Enabled with Swagger UI
+- **Security**: Basic security headers and rate limiting
+- **API Versioning**: All endpoints prefixed with `/api/v1`
 
 ## 🚨 Error Handling
 
@@ -174,6 +195,7 @@ The API provides comprehensive error handling:
 - **400 Bad Request**: Validation errors with field-specific messages
 - **404 Not Found**: Book not found
 - **409 Conflict**: Duplicate ISBN
+- **429 Too Many Requests**: Rate limit exceeded
 - **500 Internal Server Error**: Unexpected errors
 
 All errors include:
@@ -181,6 +203,16 @@ All errors include:
 - Error type
 - Descriptive message
 - Timestamp
+
+## 📊 Logging
+
+The application includes comprehensive logging:
+
+- **Request/Response Logging**: All HTTP requests and responses with timing
+- **Business Logic Logging**: Service layer operations and database interactions
+- **Error Logging**: Detailed error information with stack traces
+- **File Logging**: Logs written to `logs/library-api.log` with rotation
+- **Debug Information**: Detailed debugging information for development
 
 ## 🏃‍♂️ Running Tests
 
@@ -209,7 +241,7 @@ This project is licensed under the MIT License.
 
 ## 👥 Author
 
-DigiCert Library Team
+Ananth Library Team
 
 ---
 

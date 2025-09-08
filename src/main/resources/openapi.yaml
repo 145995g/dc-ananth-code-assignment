@@ -1,0 +1,506 @@
+openapi: 3.0.3
+info:
+  title: Ananth Library API
+  description: |
+    A RESTful API for managing a digital library with comprehensive CRUD operations for books.
+    
+    This API provides endpoints for:
+    - Managing books (create, read, update, delete)
+    - Searching and filtering books
+    - Getting library statistics
+    - Advanced search capabilities
+    
+    The API follows RESTful principles and includes comprehensive error handling,
+    data validation, and detailed documentation.
+  version: 1.0.0
+  contact:
+    name: Ananth Library Team
+    email: library@ananth.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:8080
+    description: Development server
+  - url: https://api.ananth-library.com
+    description: Production server
+
+tags:
+  - name: Books
+    description: Operations related to book management
+
+paths:
+  /library-api/v1/books:
+    get:
+      tags:
+        - Books
+      summary: Get all books
+      description: Retrieve a list of all books in the library
+      operationId: getAllBooks
+      responses:
+        '200':
+          description: Successfully retrieved all books
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Book'
+              examples:
+                books_list:
+                  summary: List of books
+                  value:
+                    - id: 1
+                      title: "The Great Gatsby"
+                      author: "F. Scott Fitzgerald"
+                      isbn: "978-0-7432-7356-5"
+                      description: "A classic American novel set in the Jazz Age"
+                      publicationYear: 1925
+                      genre: "Fiction"
+                      pageCount: 180
+                      isAvailable: true
+                      createdAt: "2024-01-01T10:00:00"
+                      updatedAt: "2024-01-01T10:00:00"
+    
+    post:
+      tags:
+        - Books
+      summary: Create a new book
+      description: Add a new book to the library
+      operationId: createBook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBookRequest'
+            examples:
+              new_book:
+                summary: New book example
+                value:
+                  title: "The Art of Programming"
+                  author: "Donald Knuth"
+                  isbn: "978-0-321-75104-1"
+                  description: "A comprehensive guide to computer programming"
+                  publicationYear: 1997
+                  genre: "Technology"
+                  pageCount: 650
+      responses:
+        '201':
+          description: Book created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '400':
+          description: Invalid book data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '409':
+          description: Book with ISBN already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /library-api/v1/books/{id}:
+    get:
+      tags:
+        - Books
+      summary: Get book by ID
+      description: Retrieve a specific book by its ID
+      operationId: getBookById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Book ID
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      responses:
+        '200':
+          description: Book found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '404':
+          description: Book not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    
+    put:
+      tags:
+        - Books
+      summary: Update a book
+      description: Update an existing book's information
+      operationId: updateBook
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Book ID
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateBookRequest'
+      responses:
+        '200':
+          description: Book updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '400':
+          description: Invalid book data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '404':
+          description: Book not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Book with ISBN already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    patch:
+      tags:
+        - Books
+      summary: Partially update a book
+      description: Update specified fields of an existing book. Only non-null fields are applied.
+      operationId: partialUpdateBook
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Book ID
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartialUpdateBookRequest'
+            examples:
+              partial_update:
+                summary: Update only availability and description
+                value:
+                  isAvailable: false
+                  description: "Temporarily unavailable for maintenance"
+      responses:
+        '200':
+          description: Book partially updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '400':
+          description: Invalid partial update data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '404':
+          description: Book not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Book with ISBN already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    
+    delete:
+      tags:
+        - Books
+      summary: Delete a book
+      description: Remove a book from the library
+      operationId: deleteBook
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Book ID
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      responses:
+        '204':
+          description: Book deleted successfully
+        '404':
+          description: Book not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+
+components:
+  schemas:
+    Book:
+      type: object
+      required:
+        - id
+        - title
+        - author
+        - isbn
+        - isAvailable
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Unique identifier for the book
+          example: 1
+        title:
+          type: string
+          maxLength: 255
+          description: Title of the book
+          example: "The Great Gatsby"
+        author:
+          type: string
+          maxLength: 255
+          description: Author of the book
+          example: "F. Scott Fitzgerald"
+        isbn:
+          type: string
+          maxLength: 20
+          description: International Standard Book Number
+          pattern: '^(?:ISBN(?:-1[03])?:? )?(?=[0-9X]{10}$|(?=(?:[0-9]+[- ]){3})[- 0-9X]{13}$|97[89][0-9]{10}$|(?=(?:[0-9]+[- ]){4})[- 0-9]{17}$)(?:97[89][- ]?)?[0-9]{1,5}[- ]?[0-9]+[- ]?[0-9]+[- ]?[0-9X]$'
+          example: "978-0-7432-7356-5"
+        description:
+          type: string
+          maxLength: 1000
+          description: Description of the book
+          example: "A classic American novel set in the Jazz Age, exploring themes of wealth, love, and the American Dream."
+        publicationYear:
+          type: integer
+          minimum: 0
+          maximum: 2024
+          description: Year the book was published
+          example: 1925
+        genre:
+          type: string
+          maxLength: 100
+          description: Genre of the book
+          example: "Fiction"
+        pageCount:
+          type: integer
+          minimum: 0
+          description: Number of pages in the book
+          example: 180
+        isAvailable:
+          type: boolean
+          description: Whether the book is currently available
+          example: true
+
+    CreateBookRequest:
+      type: object
+      required:
+        - title
+        - author
+        - isbn
+      properties:
+        title:
+          type: string
+          maxLength: 255
+          description: Title of the book
+          example: "The Art of Programming"
+        author:
+          type: string
+          maxLength: 255
+          description: Author of the book
+          example: "Donald Knuth"
+        isbn:
+          type: string
+          maxLength: 20
+          description: International Standard Book Number
+          pattern: '^(?:ISBN(?:-1[03])?:? )?(?=[0-9X]{10}$|(?=(?:[0-9]+[- ]){3})[- 0-9X]{13}$|97[89][0-9]{10}$|(?=(?:[0-9]+[- ]){4})[- 0-9]{17}$)(?:97[89][- ]?)?[0-9]{1,5}[- ]?[0-9]+[- ]?[0-9]+[- ]?[0-9X]$'
+          example: "978-0-321-75104-1"
+        description:
+          type: string
+          maxLength: 1000
+          description: Description of the book
+          example: "A comprehensive guide to computer programming"
+        publicationYear:
+          type: integer
+          minimum: 0
+          maximum: 2024
+          description: Year the book was published
+          example: 1997
+        genre:
+          type: string
+          maxLength: 100
+          description: Genre of the book
+          example: "Technology"
+        pageCount:
+          type: integer
+          minimum: 0
+          description: Number of pages in the book
+          example: 650
+
+    UpdateBookRequest:
+      type: object
+      required:
+        - title
+        - author
+        - isbn
+      properties:
+        title:
+          type: string
+          maxLength: 255
+          description: Title of the book
+          example: "Updated Book Title"
+        author:
+          type: string
+          maxLength: 255
+          description: Author of the book
+          example: "Updated Author"
+        isbn:
+          type: string
+          maxLength: 20
+          description: International Standard Book Number
+          pattern: '^(?:ISBN(?:-1[03])?:? )?(?=[0-9X]{10}$|(?=(?:[0-9]+[- ]){3})[- 0-9X]{13}$|97[89][0-9]{10}$|(?=(?:[0-9]+[- ]){4})[- 0-9]{17}$)(?:97[89][- ]?)?[0-9]{1,5}[- ]?[0-9]+[- ]?[0-9]+[- ]?[0-9X]$'
+          example: "978-0-321-75104-1"
+        description:
+          type: string
+          maxLength: 1000
+          description: Description of the book
+          example: "Updated description"
+        publicationYear:
+          type: integer
+          minimum: 0
+          maximum: 2024
+          description: Year the book was published
+          example: 1997
+        genre:
+          type: string
+          maxLength: 100
+          description: Genre of the book
+          example: "Technology"
+        pageCount:
+          type: integer
+          minimum: 0
+          description: Number of pages in the book
+          example: 650
+        isAvailable:
+          type: boolean
+          description: Whether the book is currently available
+          example: true
+
+    PartialUpdateBookRequest:
+      type: object
+      description: Fields to update; any provided (non-null) field will be applied
+      properties:
+        title:
+          type: string
+          maxLength: 255
+        author:
+          type: string
+          maxLength: 255
+        isbn:
+          type: string
+          maxLength: 20
+          pattern: '^(?:ISBN(?:-1[03])?:? )?(?=[0-9X]{10}$|(?=(?:[0-9]+[- ]){3})[- 0-9X]{13}$|97[89][0-9]{10}$|(?=(?:[0-9]+[- ]){4})[- 0-9]{17}$)(?:97[89][- ]?)?[0-9]{1,5}[- ]?[0-9]+[- ]?[0-9]+[- ]?[0-9X]$'
+        description:
+          type: string
+          maxLength: 1000
+        publicationYear:
+          type: integer
+          minimum: 0
+          maximum: 2024
+        genre:
+          type: string
+          maxLength: 100
+        pageCount:
+          type: integer
+          minimum: 0
+        isAvailable:
+          type: boolean
+
+
+    Error:
+      type: object
+      required:
+        - status
+        - error
+        - message
+        - timestamp
+      properties:
+        status:
+          type: integer
+          description: HTTP status code
+          example: 404
+        error:
+          type: string
+          description: Error type
+          example: "Book Not Found"
+        message:
+          type: string
+          description: Error message
+          example: "Book not found with id: 1"
+        timestamp:
+          type: string
+          format: date-time
+          description: Timestamp when the error occurred
+          example: "2024-01-01T10:00:00"
+
+    ValidationError:
+      type: object
+      required:
+        - status
+        - error
+        - message
+        - timestamp
+        - fieldErrors
+      properties:
+        status:
+          type: integer
+          description: HTTP status code
+          example: 400
+        error:
+          type: string
+          description: Error type
+          example: "Validation Failed"
+        message:
+          type: string
+          description: Error message
+          example: "Request validation failed"
+        timestamp:
+          type: string
+          format: date-time
+          description: Timestamp when the error occurred
+          example: "2024-01-01T10:00:00"
+        fieldErrors:
+          type: object
+          additionalProperties:
+            type: string
+          description: Field-specific validation errors
+          example:
+            title: "Title is required"
+            isbn: "Invalid ISBN format"

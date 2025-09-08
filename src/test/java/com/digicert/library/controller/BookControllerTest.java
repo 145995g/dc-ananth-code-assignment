@@ -41,7 +41,7 @@ class BookControllerTest {
         when(bookService.getAllBooks()).thenReturn(books);
 
         // When & Then
-        mockMvc.perform(get("/api/books"))
+        mockMvc.perform(get("/library-api/v1/books"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$").isArray())
@@ -61,7 +61,7 @@ class BookControllerTest {
         when(bookService.createBook(any(BookDto.class))).thenReturn(bookDto);
 
         // When & Then
-        mockMvc.perform(post("/api/books")
+        mockMvc.perform(post("/library-api/v1/books")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(bookDto)))
                 .andExpect(status().isCreated())
@@ -77,7 +77,7 @@ class BookControllerTest {
         BookDto bookDto = new BookDto(); // Empty book with no required fields
 
         // When & Then
-        mockMvc.perform(post("/api/books")
+        mockMvc.perform(post("/library-api/v1/books")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(bookDto)))
                 .andExpect(status().isBadRequest());

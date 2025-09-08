@@ -2,7 +2,6 @@ package com.digicert.library.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
-import java.time.LocalDateTime;
 
 /**
  * Book entity representing a book in the library
@@ -38,7 +37,7 @@ public class Book {
     @Column(length = 1000)
     private String description;
     
-    @Min(value = 0, message = "Publication year must be positive")
+    @Min(value = -3000, message = "Publication year must be after 3000 BC")
     @Max(value = 2024, message = "Publication year cannot be in the future")
     @Column(name = "publication_year")
     private Integer publicationYear;
@@ -53,12 +52,6 @@ public class Book {
     @Column(name = "is_available", nullable = false)
     private Boolean isAvailable = true;
     
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-    
-    @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
-    
     // Default constructor
     public Book() {}
     
@@ -69,16 +62,6 @@ public class Book {
         this.isbn = isbn;
     }
     
-    @PrePersist
-    protected void onCreate() {
-        createdAt = LocalDateTime.now();
-        updatedAt = LocalDateTime.now();
-    }
-    
-    @PreUpdate
-    protected void onUpdate() {
-        updatedAt = LocalDateTime.now();
-    }
     
     // Getters and Setters
     public Long getId() {
@@ -151,22 +134,6 @@ public class Book {
     
     public void setIsAvailable(Boolean isAvailable) {
         this.isAvailable = isAvailable;
-    }
-    
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-    
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-    
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-    
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
     }
     
     @Override

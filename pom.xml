@@ -12,10 +12,10 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.digicert</groupId>
+    <groupId>com.ananth</groupId>
     <artifactId>library-api</artifactId>
     <version>1.0.0</version>
-    <name>DigiCert Library API</name>
+    <name>Ananth Library API</name>
     <description>A RESTful API for managing a digital library with CRUD operations for books</description>
 
     <properties>
